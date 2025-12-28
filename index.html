@@ -1,0 +1,368 @@
+ <!doctype html>
+ <html lang="zh-CN">
+ <head>
+   <meta charset="utf-8" />
+   <meta
+     name="viewport"
+     content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+   />
+   <meta name="color-scheme" content="light" />
+   <title>日常请假详情</title>
+   <style>
+     /* 基础与重置 */
+     *, *::before, *::after { box-sizing: border-box; }
+     html, body { height: 100%; }
+     body {
+       margin: 0;
+       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+       color: #1f2937;
+       background: #f6f7f9;
+       -webkit-tap-highlight-color: transparent;
+     }
+
+     :root{
+       --page-max: 480px;
+       --radius-lg: 14px;
+       --radius-md: 12px;
+       --radius-sm: 10px;
+       --gap-lg: 16px;
+       --gap-md: 12px;
+       --gap-sm: 8px;
+       --muted: #9aa3ae;
+       --border: #eef0f3;
+       --card: #ffffff;
+       --primary: #24c6dc; /* 渐变左 */
+       --primary2: #514a9d; /* 渐变右 */
+       --danger: #ff4d4f;
+       --label: #111827;
+     }
+
+     /* 页框与安全区 */
+     .page {
+       min-height: 100svh;
+       padding: 12px env(safe-area-inset-right) 0 env(safe-area-inset-left);
+       display: flex;
+       justify-content: center;
+     }
+     .wrap {
+       width: 100%;
+       max-width: var(--page-max);
+       display: flex;
+       flex-direction: column;
+       gap: var(--gap-lg);
+     }
+
+     /* 顶部标题栏（不含系统状态栏） */
+     .appbar {
+       height: 52px;
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       padding: 0 12px;
+       background: transparent;
+     }
+     .back {
+       width: 28px; height: 28px;
+       border-radius: 50%;
+       display: grid; place-items: center;
+       color: #111827;
+       background: transparent; border: 0;
+       font-size: 22px;
+     }
+     .title {
+       font-size: 16px;
+       font-weight: 600;
+       color: #111827;
+     }
+     .more { margin-left: auto; display: grid; place-items: center; color: #6b7280; }
+
+     /* 卡片与分组 */
+     .card {
+       background: var(--card);
+       border-radius: var(--radius-lg);
+       box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+       overflow: hidden;
+     }
+     .section {
+       border-top: 1px solid var(--border);
+     }
+     .section:first-child { border-top: 0; }
+
+     .section-title {
+       padding: 14px 16px 6px;
+       font-size: 13px;
+       color: #6b7280;
+     }
+
+     /* 表单行 */
+     .field {
+       display: grid;
+       grid-template-columns: 1fr auto;
+       align-items: center;
+       gap: 10px;
+       padding: 14px 16px;
+       border-top: 1px solid var(--border);
+       background: #fff;
+     }
+     .field:first-of-type { border-top: 0; }
+     .label {
+       font-size: 15px;
+       color: var(--label);
+       display: flex;
+       align-items: center;
+       gap: 6px;
+       min-height: 22px;
+     }
+     .req { color: var(--danger); }
+     .control {
+       min-width: 40%;
+       justify-self: end;
+       display: flex;
+       align-items: center;
+       gap: 8px;
+     }
+     input[type="text"],
+     input[type="tel"],
+     select,
+     textarea {
+       appearance: none;
+       outline: none;
+       border: 1px solid var(--border);
+       background: #fff;
+       border-radius: 10px;
+       padding: 10px 12px;
+       font-size: 14px;
+       color: #111827;
+       min-width: 180px;
+     }
+     input::placeholder, textarea::placeholder { color: #b6bfc8; }
+     select { padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, #c0c7cf 50%), linear-gradient(135deg, #c0c7cf 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+
+     /* 单选组 */
+     .radios {
+       display: flex; align-items: center; gap: 18px;
+     }
+     .radio {
+       display: inline-flex; align-items: center; gap: 6px; color: #111827; font-size: 14px;
+     }
+     .radio input { width: 16px; height: 16px; }
+
+     /* 上传框 */
+     .uploader {
+       width: 96px; height: 96px;
+       border: 1px dashed #cfd6dd;
+       border-radius: 12px;
+       display: grid; place-items: center;
+       color: #9aa3ae; font-size: 12px;
+       background: #fafbfc;
+     }
+
+     /* 备注大输入 */
+     .field--block {
+       grid-template-columns: 1fr;
+       align-items: start;
+     }
+     .field--block .control {
+       justify-self: stretch;
+     }
+     .textarea {
+       width: 100%;
+       resize: vertical;
+       min-height: 88px;
+     }
+
+     /* 底部提交条 */
+     .bottom-bar-spacer {
+       height: calc(68px + env(safe-area-inset-bottom));
+     }
+     .bottom-bar {
+       position: sticky; /* 跟随容器，不挡住内容 */
+       bottom: 0;
+       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+       background: rgba(246,247,249,0.8);
+       backdrop-filter: saturate(1.2) blur(8px);
+       border-top: 1px solid var(--border);
+     }
+     .submit {
+       width: 100%;
+       height: 46px;
+       border: 0;
+       border-radius: 12px;
+       color: #fff;
+       font-weight: 600;
+       font-size: 16px;
+       background-image: linear-gradient(90deg, var(--primary), var(--primary2));
+       box-shadow: 0 8px 16px rgba(36, 198, 220, 0.25);
+     }
+
+     /* 辅助：禁用长按选中、修正缩放 */
+     input, textarea, select, button { font: inherit; }
+     img, svg { display: block; max-width: 100%; }
+
+     /* 小屏微调 */
+     @media (max-width: 360px) {
+       .control { min-width: 55%; }
+       input[type="text"], input[type="tel"], select { min-width: 150px; }
+     }
+   </style>
+ </head>
+ <body>
+   <div class="page">
+     <div class="wrap">
+       <!-- 顶部栏（不含系统状态栏） -->
+       <div class="appbar">
+         <button class="back" aria-label="返回">‹</button>
+         <div class="title">日常请假详情</div>
+         <div class="more">⋯</div>
+       </div>
+
+       <!-- 表单卡片 -->
+       <div class="card">
+         <div class="section-title">请假信息</div>
+
+         <div class="section">
+           <div class="field">
+             <div class="label"><span class="req">*</span>学期</div>
+             <div class="control">
+               <select>
+                 <option>2025-2026学年第一学期</option>
+                 <option>2025-2026学年第二学期</option>
+               </select>
+             </div>
+           </div>
+
+           <div class="field">
+             <div class="label"><span class="req">*</span>请假时间</div>
+             <div class="control">
+               <input type="text" placeholder="请选择请假时间" />
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">统计</div>
+
+         <div class="section">
+           <div class="field">
+             <div class="label">请假类型</div>
+             <div class="control">
+               <input type="text" placeholder="请选择请假类型" />
+             </div>
+           </div>
+
+           <div class="field">
+             <div class="label">请假原因</div>
+             <div class="control">
+               <input type="text" placeholder="请选择请假原因" />
+             </div>
+           </div>
+
+           <div class="field field--block">
+             <div class="label">详细说明</div>
+             <div class="control">
+               <textarea class="textarea" placeholder="请填写详细说明"></textarea>
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">本人移动电话</div>
+
+         <div class="section">
+           <div class="field">
+             <div class="label">手机号</div>
+             <div class="control">
+               <input type="tel" inputmode="numeric" placeholder="请输入手机号" />
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">监护信息</div>
+
+         <div class="section">
+           <div class="field">
+             <div class="label"><span class="req">*</span>是否已告知监护人</div>
+             <div class="control radios">
+               <label class="radio"><input type="radio" name="informed" checked> 是</label>
+               <label class="radio"><input type="radio" name="informed"> 否</label>
+             </div>
+           </div>
+
+           <div class="field">
+             <div class="label">监护人姓名</div>
+             <div class="control">
+               <input type="text" placeholder="请填写监护人姓名" />
+             </div>
+           </div>
+
+           <div class="field">
+             <div class="label">监护人电话</div>
+             <div class="control">
+               <input type="tel" inputmode="numeric" placeholder="例：028-12345678或手机号" />
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">外出信息</div>
+
+         <div class="section">
+           <div class="field">
+             <div class="label">是否离校</div>
+             <div class="control radios">
+               <label class="radio"><input type="radio" name="leave"> 是</label>
+               <label class="radio"><input type="radio" name="leave" checked> 否</label>
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">请假材料</div>
+
+         <div class="section">
+           <div class="field field--block">
+             <div class="label">材料说明</div>
+             <div class="control">
+               <textarea class="textarea" placeholder="请输入说明"></textarea>
+             </div>
+           </div>
+
+           <div class="field field--block">
+             <div class="label">上传材料</div>
+             <div class="control">
+               <div class="uploader">上传</div>
+             </div>
+           </div>
+         </div>
+
+         <div class="section-title">请假承诺</div>
+         <div class="section">
+           <div class="field field--block">
+             <div class="label">承诺内容</div>
+             <div class="control">
+               <textarea class="textarea" placeholder="请输入承诺内容"></textarea>
+             </div>
+           </div>
+         </div>
+
+         <!-- 预留底部空间，避免内容被提交条挡住 -->
+         <div class="bottom-bar-spacer" aria-hidden="true"></div>
+       </div>
+
+       <!-- 底部提交 -->
+       <div class="bottom-bar">
+         <button class="submit">提交</button>
+       </div>
+     </div>
+   </div>
+
+   <script>
+     // 处理软键盘弹出时的滚动与遮挡（移动端体验优化）
+     // 简化处理：聚焦时，滚到该控件附近
+     document.addEventListener('focusin', (e) => {
+       const el = e.target;
+       if (el.matches('input, textarea, select')) {
+         setTimeout(() => {
+           el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+         }, 50);
+       }
+     });
+   </script>
+ </body>
+ </html>
